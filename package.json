@@ -1,0 +1,9 @@
+{
+  "name": "habitly-week2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Habitly habit tracker built for the CodGen Frontend Internship Week 2 task.",
+  "scripts": {
+    "test": "node --test test.js"
+  }
+}

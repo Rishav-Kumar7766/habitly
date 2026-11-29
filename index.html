@@ -1,361 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Habitly - Build Better Habits</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --navy: #0B1F3A;
-            --teal: #14B8A6;
-            --background: #F8FAFC;
-            --white: #FFFFFF;
-            --text: #24364B;
-            --muted: #64748B;
-            --header-muted: #CBD5E1;
-            --border: #E2E8F0;
-            --teal-light: #E6FFFB;
-            --teal-dark: #0F9488;
-            --teal-hover: #0FAE9D;
-            --focus-ring: rgba(20, 184, 166, 0.35);
-            --teal-wash: rgba(20, 184, 166, 0.14);
-            --shadow: 0 8px 24px rgba(11, 31, 58, 0.08);
-            --shadow-hover: 0 12px 28px rgba(11, 31, 58, 0.12);
-            --radius-card: 12px;
-            --radius-button: 8px;
-            --space-1: 8px;
-            --space-2: 16px;
-            --space-3: 24px;
-            --space-4: 32px;
-            --space-5: 40px;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: var(--background);
-            color: var(--text);
-            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            line-height: 1.5;
-        }
-
-        .site-header {
-            background: var(--navy);
-            color: var(--white);
-            padding: var(--space-3) var(--space-2);
-        }
-
-        .header-inner,
-        main,
-        .footer-inner {
-            width: min(1120px, calc(100% - 48px));
-            margin: 0 auto;
-        }
-
-        .header-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--space-3);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-        }
-
-        .brand-icon {
-            width: 48px;
-            height: 48px;
-            display: grid;
-            place-items: center;
-            border-radius: var(--radius-card);
-            background: var(--teal-wash);
-            font-size: 26px;
-        }
-
-        h1 {
-            margin: 0;
-            color: var(--white);
-            font-size: 30px;
-            line-height: 1.2;
-        }
-
-        .header-date {
-            margin: var(--space-1) 0 0;
-            color: var(--header-muted);
-            font-size: 14px;
-        }
-
-        main {
-            padding-top: var(--space-4);
-            padding-bottom: var(--space-5);
-        }
-
-        .section {
-            margin-bottom: var(--space-4);
-        }
-
-        .section-title {
-            margin: 0 0 var(--space-2);
-            color: var(--navy);
-            font-size: 22px;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: var(--space-2);
-        }
-
-        .stat-card,
-        .habit-card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            box-shadow: var(--shadow);
-            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-        }
-
-        .stat-card {
-            padding: var(--space-3);
-        }
-
-        .stat-label {
-            margin: 0 0 var(--space-1);
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .stat-value {
-            margin: 0;
-            color: var(--navy);
-            font-size: 30px;
-            font-weight: 700;
-        }
-
-        .habits-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: var(--space-2);
-        }
-
-        .habit-card {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-2);
-            padding: var(--space-3);
-        }
-
-        .habit-info {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-        }
-
-        .habit-icon {
-            width: 48px;
-            height: 48px;
-            flex: 0 0 48px;
-            display: grid;
-            place-items: center;
-            border-radius: var(--radius-card);
-            background: var(--teal-light);
-            font-size: 24px;
-        }
-
-        .habit-name {
-            margin: 0;
-            color: var(--navy);
-            font-size: 17px;
-        }
-
-        .habit-streak {
-            margin: 0;
-            color: var(--teal-dark);
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .complete-button {
-            width: 100%;
-            margin-top: auto;
-            padding: var(--space-1) var(--space-2);
-            border: 0;
-            border-radius: var(--radius-button);
-            background: var(--teal);
-            color: var(--navy);
-            font: inherit;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 180ms ease, transform 180ms ease;
-        }
-
-        .stat-card:hover,
-        .habit-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--teal);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .complete-button:hover {
-            background: var(--teal-hover);
-            transform: translateY(-1px);
-        }
-
-        .complete-button:focus-visible {
-            outline: 3px solid var(--focus-ring);
-            outline-offset: 3px;
-        }
-
-        footer {
-            padding: var(--space-3) var(--space-2);
-            background: var(--navy);
-            color: var(--header-muted);
-            text-align: center;
-        }
-
-        .footer-inner p {
-            margin: 0;
-            font-size: 14px;
-        }
-
-        @media (max-width: 600px) {
-            .header-inner {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .header-inner,
-            main,
-            .footer-inner {
-                width: min(1120px, calc(100% - 32px));
-            }
-
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .habits-grid {
-                grid-template-columns: 1fr;
-            }
-
-            h1 {
-                font-size: 26px;
-            }
-
-            .section-title {
-                font-size: 20px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B1F3A">
+  <meta name="description" content="Habitly helps you build better habits, one day at a time.">
+  <title>Habitly - Build Better Habits</title>
+  <link rel="icon" type="image/png" href="assets/habitly-logo-mark.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-    <header class="site-header">
-        <div class="header-inner">
-            <div class="brand">
-                <span class="brand-icon" aria-hidden="true">🌱</span>
-                <h1>Habitly</h1>
-            </div>
-            <p class="header-date">Friday, 20 November 2026</p>
-        </div>
-    </header>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Habitly home">
+        <img class="brand-logo" src="assets/habitly-logo-mark.webp" alt="Habitly sprout logo">
+        <span class="brand-copy">
+          <span class="brand-name">Habitly<span class="brand-period">.</span></span>
+          <span class="brand-byline">by Rishav</span>
+        </span>
+      </a>
+      <p class="header-date" id="today-date"></p>
+    </div>
+  </header>
 
-    <main>
-        <section class="section" aria-labelledby="progress-title">
-            <h2 class="section-title" id="progress-title">Your Progress</h2>
-            <div class="stats-grid">
-                <article class="stat-card">
-                    <p class="stat-label">Done Today</p>
-                    <p class="stat-value">3/5</p>
-                </article>
+  <main class="main-content" id="top">
+    <section class="quote-card" aria-labelledby="quote-heading" aria-live="polite">
+      <p class="quote-label" id="quote-heading">A thought for today</p>
+      <p class="quote-text" id="quote-text">Loading today's quote...</p>
+      <p class="quote-author" id="quote-author"></p>
+    </section>
 
-                <article class="stat-card">
-                    <p class="stat-label">Best Streak</p>
-                    <p class="stat-value">12 days</p>
-                </article>
+    <section class="section" aria-labelledby="progress-heading">
+      <h2 class="section-title" id="progress-heading">Your Progress</h2>
+      <div class="summary-grid">
+        <article class="summary-card">
+          <p class="summary-label">Done Today</p>
+          <p class="summary-value" id="done-count">0/5</p>
+        </article>
+        <article class="summary-card">
+          <p class="summary-label">Total Habits</p>
+          <p class="summary-value" id="total-count">5</p>
+        </article>
+        <article class="summary-card">
+          <p class="summary-label">Pending Today</p>
+          <p class="summary-value" id="pending-count">5</p>
+        </article>
+      </div>
+    </section>
 
-                <article class="stat-card">
-                    <p class="stat-label">This Week</p>
-                    <p class="stat-value">78%</p>
-                </article>
-            </div>
-        </section>
+    <section class="section" aria-labelledby="add-heading">
+      <div class="add-panel">
+        <h3 id="add-heading">Add a habit</h3>
+        <form id="add-habit-form" novalidate>
+          <div class="add-form-row">
+            <label class="sr-only" for="habit-name">Habit name</label>
+            <input class="habit-input" id="habit-name" name="habitName" type="text" maxlength="40" placeholder="e.g. Stretch for 10 minutes" autocomplete="off">
+            <button class="primary-button" type="submit">Add habit</button>
+          </div>
+          <div class="emoji-row" id="emoji-picker" aria-label="Choose a habit icon">
+            <button class="emoji-button" type="button" data-emoji="💧" aria-label="Water" aria-pressed="true"><img src="assets/water.webp" alt=""></button>
+            <button class="emoji-button" type="button" data-emoji="📚" aria-label="Reading" aria-pressed="false"><img src="assets/books.webp" alt=""></button>
+            <button class="emoji-button" type="button" data-emoji="🏃" aria-label="Running" aria-pressed="false"><img src="assets/running.webp" alt=""></button>
+            <button class="emoji-button" type="button" data-emoji="🧘" aria-label="Meditation" aria-pressed="false"><img src="assets/meditation.webp" alt=""></button>
+            <button class="emoji-button" type="button" data-emoji="💻" aria-label="Coding" aria-pressed="false"><img src="assets/coding.webp" alt=""></button>
+            <button class="emoji-button" type="button" data-emoji="🥗" aria-label="Healthy food" aria-pressed="false"><img src="assets/healthy-food.webp" alt=""></button>
+            <button class="emoji-button" type="button" data-emoji="😴" aria-label="Sleep" aria-pressed="false"><img src="assets/sleep.webp" alt=""></button>
+            <button class="emoji-button" type="button" data-emoji="✍️" aria-label="Writing" aria-pressed="false"><img src="assets/writing.webp" alt=""></button>
+          </div>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <p class="app-notice" id="app-notice" role="status" aria-live="polite"></p>
+    </section>
 
-        <section class="section" aria-labelledby="habits-title">
-            <h2 class="section-title" id="habits-title">Your Habits</h2>
-            <div class="habits-grid">
-                <article class="habit-card">
-                    <div class="habit-info">
-                        <span class="habit-icon" aria-hidden="true">💧</span>
-                        <h3 class="habit-name">Drink Water</h3>
-                    </div>
-                    <p class="habit-streak">12 day streak</p>
-                    <button class="complete-button" type="button">Complete</button>
-                </article>
+    <section class="section" aria-labelledby="habits-heading">
+      <h2 class="section-title" id="habits-heading">Your Habits</h2>
+      <div class="habit-grid" id="habit-list" aria-live="polite"></div>
+    </section>
+  </main>
 
-                <article class="habit-card">
-                    <div class="habit-info">
-                        <span class="habit-icon" aria-hidden="true">📚</span>
-                        <h3 class="habit-name">Read 20 Pages</h3>
-                    </div>
-                    <p class="habit-streak">7 day streak</p>
-                    <button class="complete-button" type="button">Complete</button>
-                </article>
-
-                <article class="habit-card">
-                    <div class="habit-info">
-                        <span class="habit-icon" aria-hidden="true">🏃</span>
-                        <h3 class="habit-name">Morning Run</h3>
-                    </div>
-                    <p class="habit-streak">4 day streak</p>
-                    <button class="complete-button" type="button">Complete</button>
-                </article>
-
-                <article class="habit-card">
-                    <div class="habit-info">
-                        <span class="habit-icon" aria-hidden="true">🧘</span>
-                        <h3 class="habit-name">Meditation</h3>
-                    </div>
-                    <p class="habit-streak">3 day streak</p>
-                    <button class="complete-button" type="button">Complete</button>
-                </article>
-
-                <article class="habit-card">
-                    <div class="habit-info">
-                        <span class="habit-icon" aria-hidden="true">💻</span>
-                        <h3 class="habit-name">Coding Practice</h3>
-                    </div>
-                    <p class="habit-streak">5 day streak</p>
-                    <button class="complete-button" type="button">Complete</button>
-                </article>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <div class="footer-inner">
-            <p>Built with the CodGen Frontend Internship | codgen.in</p>
-        </div>
-    </footer>
+  <footer class="site-footer">
+    <div class="footer-inner">Built with the CodGen Frontend Internship <span aria-hidden="true">|</span> <a href="https://codgen.in/" target="_blank" rel="noopener noreferrer">codgen.in</a></div>
+  </footer>
 </body>
 </html>
