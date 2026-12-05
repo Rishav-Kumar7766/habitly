@@ -88,7 +88,7 @@ button { cursor: pointer; }
   margin: 0 0 16px; color: var(--navy); font-size: 21px;
   font-weight: 800; letter-spacing: -0.35px;
 }
-.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
 .summary-card, .habit-card, .add-panel {
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--white); box-shadow: var(--shadow);
@@ -96,6 +96,24 @@ button { cursor: pointer; }
 .summary-card { min-height: 118px; padding: 22px 24px; }
 .summary-label { margin: 0 0 9px; color: var(--muted); font-size: 14px; }
 .summary-value { margin: 0; color: var(--navy); font-size: 30px; font-weight: 800; letter-spacing: -0.8px; }
+
+.section-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.section-heading-row .section-title { margin-bottom: 4px; }
+.section-description { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+.chart-period { flex: 0 0 auto; padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--muted); font-size: 12px; font-weight: 650; }
+.chart-card { padding: 22px 24px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
+.weekly-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; min-height: 190px; align-items: end; }
+.chart-day { position: relative; display: flex; min-width: 0; height: 214px; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 4px; border: 1px solid transparent; border-radius: 12px; }
+.chart-day.is-today { border-color: rgba(20, 184, 166, 0.42); background: #F0FDFA; }
+.chart-count { color: var(--muted); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.chart-day.is-today .chart-count, .chart-day.is-today .chart-label { color: var(--teal-dark); }
+.chart-track { display: flex; width: min(100%, 48px); height: 132px; align-items: flex-end; overflow: hidden; border-radius: 9px 9px 4px 4px; background: #EAF1F6; }
+.chart-bar { display: block; width: 100%; height: var(--bar-height, 0%); min-height: 0; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #36CDBA 0%, #0F9488 100%); transition: height 220ms ease; }
+.chart-day.is-today .chart-bar { background: linear-gradient(180deg, #0F9488 0%, #0B1F3A 100%); }
+.chart-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+.chart-today-marker { position: absolute; top: 3px; color: var(--teal-dark); font-size: 9px; font-weight: 800; letter-spacing: 0.35px; text-transform: uppercase; }
+.chart-footnote { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+.chart-empty { grid-column: 1 / -1; align-self: center; margin: auto; color: var(--muted); font-size: 14px; text-align: center; }
 
 .add-panel { padding: 22px; }
 .add-panel h3 { margin: 0 0 14px; color: var(--navy); font-size: 17px; font-weight: 800; }
@@ -131,6 +149,11 @@ button { cursor: pointer; }
 .form-message.success, .app-notice.success { color: var(--teal-dark); }
 .app-notice { margin: 12px 0 0; }
 
+.habit-filters { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: #EDF3F8; }
+.filter-button { padding: 8px 13px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.filter-button:hover { color: var(--navy); }
+.filter-button.is-active { background: var(--white); color: var(--navy); box-shadow: 0 2px 7px rgba(11, 31, 58, 0.09); }
+.filter-button:focus-visible { outline: 3px solid rgba(20, 184, 166, 0.35); outline-offset: 2px; }
 .habit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .habit-card {
   min-width: 0; padding: 20px;
@@ -149,7 +172,9 @@ button { cursor: pointer; }
   margin: 0; overflow-wrap: anywhere; color: var(--navy);
   font-size: 16px; font-weight: 750;
 }
-.habit-meta { margin: 13px 0 14px; color: var(--teal-dark); font-size: 13px; font-weight: 650; }
+.streak-label { margin: 13px 0 0; color: #B45309; font-size: 12px; font-weight: 750; }
+.streak-label span { margin-right: 3px; }
+.habit-meta { margin: 5px 0 14px; color: var(--teal-dark); font-size: 13px; font-weight: 650; }
 .habit-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .complete-button {
   min-height: 43px; padding: 9px 12px; border: 0;
@@ -186,9 +211,19 @@ button { cursor: pointer; }
   .header-date { padding-left: 67px; text-align: left; }
   .main-content { padding: 22px 16px 32px; }
   .quote-card { padding: 19px; margin-bottom: 22px; }
-  .summary-grid { grid-template-columns: 1fr; gap: 12px; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .summary-card { min-height: 96px; padding: 16px 19px; }
-  .summary-value { font-size: 27px; }
+  .summary-value { font-size: 25px; }
+  .section-heading-row { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .habits-heading-row { gap: 12px; }
+  .habit-filters { width: 100%; justify-content: space-between; }
+  .filter-button { flex: 1 1 auto; padding: 8px 7px; }
+  .chart-card { padding: 16px 12px 14px; }
+  .weekly-chart { gap: 7px; }
+  .chart-day { height: 185px; gap: 7px; }
+  .chart-track { height: 112px; width: min(100%, 38px); }
+  .chart-today-marker { top: 2px; font-size: 8px; }
+  .chart-count, .chart-label { font-size: 11px; }
   .habit-grid { grid-template-columns: 1fr; gap: 13px; }
   .add-panel { padding: 18px; }
   .add-form-row { grid-template-columns: 1fr; }
@@ -199,6 +234,7 @@ button { cursor: pointer; }
   .emoji-row { gap: 7px; }
   .emoji-button { width: 44px; height: 44px; }
   .habit-icon { width: 60px; height: 60px; flex-basis: 60px; }
+  .summary-card { min-height: 88px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }

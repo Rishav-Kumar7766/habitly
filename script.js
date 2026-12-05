@@ -447,6 +447,10 @@ const elements = {
   doneCount: document.getElementById("done-count"),
   totalCount: document.getElementById("total-count"),
   pendingCount: document.getElementById("pending-count"),
+  bestStreakCount: document.getElementById("best-streak-count"),
+  weeklyRate: document.getElementById("weekly-rate"),
+  weeklyChart: document.getElementById("weekly-chart"),
+  filters: document.getElementById("habit-filters"),
   form: document.getElementById("add-habit-form"),
   input: document.getElementById("habit-name"),
   emojiPicker: document.getElementById("emoji-picker"),
@@ -456,14 +460,28 @@ const elements = {
 };
 
 let selectedEmoji = DEFAULT_EMOJI;
+let activeFilter = "all";
 let habits = loadHabits();
 
-function getTodayKey() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
+// Return a local calendar date as YYYY-MM-DD. Noon avoids daylight-saving
+// edge cases when stepping between calendar days.
+function getDateString(daysAgo = 0) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - Math.max(0, Number(daysAgo) || 0));
+
+  // Keep an explicit YYYY-MM-DD fallback in case a browser formats en-CA
+  // differently. The date itself is still calculated in local time.
+  const localized = d.toLocaleDateString("en-CA");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(localized)) return localized;
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function getTodayKey() {
+  return getDateString(0);
 }
 
 function showDate() {
@@ -548,6 +566,7 @@ function getIcon(habitEmoji) {
 
 function createHabitCard(habit) {
   const completedToday = habit.completedDates.includes(getTodayKey());
+  const currentStreak = calculateStreak(habit.completedDates);
   const safeId = escapeHTML(habit.id);
   const safeName = escapeHTML(habit.name);
   const icon = getIcon(habit.emoji);
@@ -558,6 +577,7 @@ function createHabitCard(habit) {
         <span class="habit-icon" aria-hidden="true"><img src="${icon.src}" alt=""></span>
         <h3 class="habit-name">${safeName}</h3>
       </div>
+      <p class="streak-label"><span aria-hidden="true">🔥</span> ${currentStreak} day${currentStreak === 1 ? "" : "s"} streak</p>
       <p class="habit-meta">${completedToday ? "Completed today" : "Keep your routine going"}</p>
       <div class="habit-actions">
         <button class="complete-button${completedToday ? " is-complete" : ""}"
@@ -575,6 +595,96 @@ function createHabitCard(habit) {
   `;
 }
 
+// Count consecutive completed dates from today. When today is still pending,
+// start from yesterday so the streak does not reset early in the day.
+function calculateStreak(completedDates) {
+  const completed = new Set(Array.isArray(completedDates) ? completedDates : []);
+  let daysAgo = completed.has(getDateString(0)) ? 0 : 1;
+  let streak = 0;
+
+  while (completed.has(getDateString(daysAgo))) {
+    streak += 1;
+    daysAgo += 1;
+  }
+
+  return streak;
+}
+
+function calculateBestCurrentStreak(habitList) {
+  if (!Array.isArray(habitList)) return 0;
+  return habitList.reduce(
+    (best, habit) => Math.max(best, calculateStreak(habit.completedDates)),
+    0
+  );
+}
+
+function getBestStreak() {
+  return calculateBestCurrentStreak(habits);
+}
+
+function calculateWeeklyCompletionRate(habitList) {
+  if (!Array.isArray(habitList) || habitList.length === 0) return 0;
+  let completedSlots = 0;
+  for (let offset = 0; offset < 7; offset += 1) {
+    const dateKey = getDateString(offset);
+    completedSlots += habitList.filter((habit) =>
+      Array.isArray(habit.completedDates) && habit.completedDates.includes(dateKey)
+    ).length;
+  }
+  return Math.round((completedSlots / (habitList.length * 7)) * 100);
+}
+
+function getWeeklyCompletionRate() {
+  return calculateWeeklyCompletionRate(habits);
+}
+
+function renderWeeklyChart() {
+  if (!elements.weeklyChart) return;
+
+  const todayKey = getDateString(0);
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const offset = 6 - index;
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() - offset);
+    const dateKey = getDateString(offset);
+    const total = habits.length;
+    const completed = total === 0
+      ? 0
+      : habits.filter((habit) => habit.completedDates.includes(dateKey)).length;
+    const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+    const dayLabel = date.toLocaleDateString("en-IN", { weekday: "short" });
+    const fullLabel = date.toLocaleDateString("en-IN", {
+      weekday: "long", day: "numeric", month: "short"
+    });
+
+    return {
+      dateKey,
+      completed,
+      total,
+      percentage,
+      dayLabel,
+      fullLabel,
+      isToday: dateKey === todayKey
+    };
+  });
+
+  elements.weeklyChart.innerHTML = days.map((day) => `
+    <div class="chart-day${day.isToday ? " is-today" : ""}" aria-label="${day.fullLabel}: ${day.percentage}% completed${day.isToday ? ", today" : ""}">
+      <span class="chart-count">${day.percentage}%</span>
+      <div class="chart-track"><span class="chart-bar" style="--bar-height: ${day.percentage}%"></span></div>
+      <span class="chart-label">${day.dayLabel}</span>
+      ${day.isToday ? '<span class="chart-today-marker">Today</span>' : ""}
+    </div>
+  `).join("");
+
+  const summary = days.map((day) => `${day.dayLabel}: ${day.percentage}%`).join("; ");
+  elements.weeklyChart.setAttribute(
+    "aria-label",
+    `Weekly habit completion chart. ${summary}`
+  );
+}
+
 function updateSummary() {
   const today = getTodayKey();
   const done = habits.filter((habit) => habit.completedDates.includes(today)).length;
@@ -582,6 +692,24 @@ function updateSummary() {
   elements.doneCount.textContent = `${done}/${total}`;
   elements.totalCount.textContent = String(total);
   elements.pendingCount.textContent = String(Math.max(total - done, 0));
+  elements.bestStreakCount.textContent = `${getBestStreak()} day${getBestStreak() === 1 ? "" : "s"}`;
+  elements.weeklyRate.textContent = `${getWeeklyCompletionRate()}%`;
+}
+
+function updateFilterButtons() {
+  if (!elements.filters) return;
+  elements.filters.querySelectorAll("[data-filter]").forEach((button) => {
+    const isActive = button.dataset.filter === activeFilter;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function setHabitFilter(filter) {
+  if (!["all", "done", "pending"].includes(filter)) return;
+  activeFilter = filter;
+  updateFilterButtons();
+  renderHabits();
 }
 
 function renderHabits() {
@@ -593,9 +721,20 @@ function renderHabits() {
       </div>
     `;
   } else {
-    elements.habitList.innerHTML = habits.map(createHabitCard).join("");
+    const today = getTodayKey();
+    const visibleHabits = habits.filter((habit) => {
+      const completedToday = habit.completedDates.includes(today);
+      if (activeFilter === "done") return completedToday;
+      if (activeFilter === "pending") return !completedToday;
+      return true;
+    });
+
+    elements.habitList.innerHTML = visibleHabits.length
+      ? visibleHabits.map(createHabitCard).join("")
+      : `<div class="empty-state"><strong>No matching habits</strong><p>${activeFilter === "done" ? "No habits completed today yet." : "All habits are complete for today."}</p></div>`;
   }
   updateSummary();
+  renderWeeklyChart();
 }
 
 function selectEmoji(emoji) {
@@ -719,12 +858,19 @@ elements.habitList.addEventListener("click", (event) => {
 });
 
 elements.form.addEventListener("submit", addHabit);
+if (elements.filters) {
+  elements.filters.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-filter]");
+    if (button) setHabitFilter(button.dataset.filter);
+  });
+}
 elements.emojiPicker.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-emoji]");
   if (button) selectEmoji(button.dataset.emoji);
 });
 
 showDate();
+updateFilterButtons();
 renderHabits();
 loadDailyQuote();
 window.addEventListener("beforeunload", saveHabits);
